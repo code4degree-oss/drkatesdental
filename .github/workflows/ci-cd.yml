@@ -1,0 +1,128 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate static site & SEO
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check JavaScript syntax
+        run: node --check dist/app.js
+
+      - name: Validate HTML, JSON-LD, sitemap.xml, robots.txt, and Vercel config
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          import xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          vercel = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
+          assert vercel.get("outputDirectory") == "dist", "vercel.json outputDirectory must be dist"
+
+          robots = Path("dist/robots.txt").read_text(encoding="utf-8")
+          assert "Sitemap:" in robots, "robots.txt missing Sitemap directive"
+
+          tree = ET.parse("dist/sitemap.xml")
+          locs = [el.text for el in tree.iter() if el.tag.endswith("loc")]
+          assert locs and all(loc.startswith("https://") for loc in locs), "Invalid sitemap.xml <loc> URLs"
+
+          html = Path("dist/index.html").read_text(encoding="utf-8")
+          HTMLParser().feed(html)
+
+          for required in [
+              'rel="canonical"',
+              'property="og:title"',
+              'property="og:image"',
+              'name="twitter:card"',
+              'name="description"',
+              'https://drkates-littile-smile.vercel.app/',
+          ]:
+              assert required in html, f"Missing required SEO/link content: {required}"
+
+          ld_match = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+          assert ld_match, "Missing JSON-LD structured data"
+          json.loads(ld_match.group(1))
+
+          for attr in re.findall(r'(?:src|href)="(assets/[^"]+|style\.css|app\.js)"', html):
+              path = Path("dist") / attr
+              assert path.is_file(), f"Missing local file referenced in index.html: {path}"
+
+          print("All static site & SEO checks passed.")
+          PY
+
+  deploy:
+    name: Deploy to Vercel
+    needs: validate
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Vercel deployment secrets
+        id: check_secrets
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID not set — skipping CLI deploy (Vercel Git integration handles auto-deploy)."
+          fi
+
+      - name: Checkout repository
+        if: ${{ steps.check_secrets.outputs.enabled == 'true' }}
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        if: ${{ steps.check_secrets.outputs.enabled == 'true' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Pull Vercel environment
+        if: ${{ steps.check_secrets.outputs.enabled == 'true' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build Vercel output
+        if: ${{ steps.check_secrets.outputs.enabled == 'true' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy prebuilt dist to Vercel
+        if: ${{ steps.check_secrets.outputs.enabled == 'true' }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
