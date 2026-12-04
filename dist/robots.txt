@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dr.kates-dental-care.vercel.app/sitemap.xml
