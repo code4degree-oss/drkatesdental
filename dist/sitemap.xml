@@ -3,14 +3,35 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://dr.kates-dental-care.vercel.app/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://dr.kates-dental-care.vercel.app/assets/dentist-consultation-4270095.webp</image:loc>
+      <image:loc>https://dr.kates-dental-care.vercel.app/assets/clinic/doctors.webp</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://dr.kates-dental-care.vercel.app/assets/kids.webp</image:loc>
+      <image:loc>https://dr.kates-dental-care.vercel.app/assets/clinic/kirtiraj.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://dr.kates-dental-care.vercel.app/assets/clinic/pranjali.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://dr.kates-dental-care.vercel.app/assets/clinic/team.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://dr.kates-dental-care.vercel.app/assets/clinic/waiting-area.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://dr.kates-dental-care.vercel.app/assets/clinic/consultation.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://dr.kates-dental-care.vercel.app/assets/clinic/treatment-room.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://dr.kates-dental-care.vercel.app/assets/clinic/kirtiraj-little-smiles.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://dr.kates-dental-care.vercel.app/assets/clinic/kirtiraj-consultation.jpg</image:loc>
     </image:image>
   </url>
 </urlset>

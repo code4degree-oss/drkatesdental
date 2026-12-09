@@ -88,4 +88,25 @@ footer{background:rgba(250,247,239,.78)}
   .consult-photo{margin-top:19px;border-radius:12px}
   .hero .consult-photo .ratingbadge{right:8px;bottom:8px}
 }
+
+
+.doctorgrid .doctor-portrait {margin:0;overflow:hidden;border-radius:14px}
+.doctor-portrait img {display:block;width:100%;height:auto}
+.doctorgrid .degree {margin-bottom:16px}
+.kidphoto img {object-position:center 28%}
+.clinic-tour {padding-block:clamp(32px,5vw,72px)}
+.clinic-tour h2 {margin-bottom:24px}
+.clinic-photos {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+.clinic-photos figure {margin:0}
+.clinic-photos img {width:100%;height:auto;display:block;border-radius:12px}
+.clinic-photos figcaption {margin:7px 0 0;color:var(--muted);font-size:.92rem}
+.clinic-photos figure:first-child {grid-column:1/-1;max-width:920px;justify-self:center;width:100%}
+@media(max-width:700px){.doctor-portrait{margin-bottom:20px!important}.clinic-photos{grid-template-columns:1fr 1fr}.clinic-photos figure:last-child{grid-column:1/-1}.kidphoto img {object-position:center 24%}}
+
+
+.clinic-doctor-photos{display:grid;grid-template-columns:3fr 6fr;gap:clamp(12px,2vw,24px);margin-top:24px;align-items:start}
+.clinic-doctor-photos figure{margin:0}
+.clinic-doctor-photos img{width:100%;height:auto;display:block;border-radius:12px}
+.clinic-doctor-photos figcaption{margin-top:7px;color:var(--muted);font-size:.92rem}
+@media(max-width:600px){.clinic-doctor-photos{grid-template-columns:1fr}.clinic-doctor-photos figure:first-child{width:min(100%,360px);justify-self:center}}
 .kidcopy .actions{margin-top:15px;flex-wrap:wrap}.kidcopy .actions .btn{margin-top:0}
